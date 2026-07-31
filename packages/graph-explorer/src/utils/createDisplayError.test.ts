@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { z } from "zod";
 
+import { UnrepresentableValueError } from "@/connector/queryFragment";
 import { FileEnvelopeError } from "@/core/fileEnvelope";
 
 import { createDisplayError } from "./createDisplayError";
@@ -17,6 +18,36 @@ describe("createDisplayError", () => {
   it("Should handle empty object", () => {
     const result = createDisplayError({});
     expect(result).toStrictEqual(defaultResult);
+  });
+
+  it("Should name the offending value for an unrepresentable value", () => {
+    const error = new UnrepresentableValueError(
+      "sparql",
+      "IRI",
+      "http://example.com/a b",
+      "This value contains characters that cannot appear in a SPARQL IRI.",
+    );
+    const result = createDisplayError(error);
+    expect(result).toStrictEqual({
+      title: "This value cannot be searched",
+      message:
+        'The value "http://example.com/a b" contains characters that cannot be used in a search against this database.',
+    });
+  });
+
+  it("Should describe an empty unrepresentable value distinctly", () => {
+    const error = new UnrepresentableValueError(
+      "gremlin",
+      "identifier",
+      "",
+      "An empty attribute name or label cannot be used in a Gremlin query.",
+    );
+    const result = createDisplayError(error);
+    expect(result).toStrictEqual({
+      title: "This value cannot be searched",
+      message:
+        "An attribute name or type is empty, so it cannot be used in a search.",
+    });
   });
 
   it("Should handle null", () => {

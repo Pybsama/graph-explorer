@@ -1,5 +1,6 @@
 import { ZodError } from "zod";
 
+import { UnrepresentableValueError } from "@/connector/queryFragment";
 import { FileEnvelopeError } from "@/core/fileEnvelope";
 
 import { extractErrorMessage } from "./extractErrorMessage";
@@ -78,6 +79,20 @@ export function createDisplayError(error: any): DisplayError {
           "The executed query was rejected by the database. It is possible the query structure is not supported by your database.",
       };
     }
+  }
+
+  // A value could not be represented in the query position it was given — an
+  // attribute name, type label, or ID containing characters the database cannot
+  // express, or an empty name. Name the offending value and use end-user terms
+  // (the technical language/position detail is in the error details dialog).
+  if (error instanceof UnrepresentableValueError) {
+    return {
+      title: "This value cannot be searched",
+      message:
+        error.value === ""
+          ? "An attribute name or type is empty, so it cannot be used in a search."
+          : `The value "${error.value}" contains characters that cannot be used in a search against this database.`,
+    };
   }
 
   // Cancellation errors
