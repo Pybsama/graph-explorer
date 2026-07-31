@@ -1,6 +1,10 @@
 import { type EdgeId, getRawId, type VertexId } from "@/core";
 
-import { type QueryFragment, toQueryFragment } from "../queryFragment";
+import {
+  type QueryFragment,
+  toQueryFragment,
+  UnrepresentableValueError,
+} from "../queryFragment";
 
 /*
  * Constructs Query Fragments for openCypher. A fragment is safe to interpolate
@@ -17,26 +21,37 @@ import { type QueryFragment, toQueryFragment } from "../queryFragment";
  * its own.
  */
 
-function escape(value: string): string {
-  return value.includes('"') ? JSON.stringify(value).slice(1, -1) : value;
+/**
+ * Escapes a value for an openCypher double-quoted string literal.
+ * `JSON.stringify` produces a double-quoted literal whose escapes — `\"`, `\\`,
+ * and `\uXXXX` for control characters — are all valid Cypher string escapes, so
+ * the result is a complete literal including its surrounding quotes.
+ */
+function toStringLiteral(value: string): string {
+  return JSON.stringify(value);
 }
 
 export const fragment = {
   /** An openCypher string literal, including the surrounding double quotes. */
   string(value: string): QueryFragment {
-    return toQueryFragment(`"${escape(value)}"`);
+    return toQueryFragment(toStringLiteral(value));
   },
 
   /**
-   * A property key or label, delimited by backticks.
-   *
-   * Note this cannot yet replace the property accesses that interpolate a name
-   * with no delimiters at all (`v.${attr}`, `tgt.${name}`): adding backticks
-   * there changes the query text for every name, so those sites move with the
-   * rule corrections rather than with the migration.
+   * A property key or label, delimited by backticks. An embedded backtick is
+   * doubled, which is how openCypher escapes it within a backtick-quoted name.
+   * An empty name cannot identify anything and is reported rather than emitted.
    */
   identifier(name: string): QueryFragment {
-    return toQueryFragment(`\`${name}\``);
+    if (name === "") {
+      throw new UnrepresentableValueError(
+        "openCypher",
+        "identifier",
+        name,
+        "An empty attribute name or label cannot be used in an openCypher query.",
+      );
+    }
+    return toQueryFragment(`\`${name.replaceAll("`", "``")}\``);
   },
 
   /** An entity ID. openCypher only supports string IDs. */
@@ -45,6 +60,6 @@ export const fragment = {
     if (typeof rawId !== "string") {
       throw new Error(`Invalid ID type: ${typeof rawId} (${String(rawId)})`);
     }
-    return toQueryFragment(`"${rawId}"`);
+    return toQueryFragment(toStringLiteral(rawId));
   },
 };

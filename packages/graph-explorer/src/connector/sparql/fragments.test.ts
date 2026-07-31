@@ -1,5 +1,6 @@
 import { createEdgeId, createVertexId } from "@/core";
 
+import { UnrepresentableValueError } from "../queryFragment";
 import { fragment } from "./fragments";
 
 describe("fragment.string", () => {
@@ -17,6 +18,14 @@ describe("fragment.string", () => {
 
   it("should escape a double quote", () => {
     expect(fragment.string('te"st')).toEqual('"te\\"st"');
+  });
+
+  it("should escape a backslash", () => {
+    expect(fragment.string("te\\st")).toEqual('"te\\\\st"');
+  });
+
+  it("should escape a control character", () => {
+    expect(fragment.string("a\nb")).toEqual('"a\\nb"');
   });
 
   it("should leave a single quote alone, since it needs no escaping", () => {
@@ -45,7 +54,19 @@ describe("fragment.iri", () => {
 
   it("should throw when the value is not a string, since an IRI is text", () => {
     expect(() => fragment.iri(createVertexId(124))).toThrow(
-      "Invalid ID type: number",
+      UnrepresentableValueError,
+    );
+  });
+
+  it("should report a value containing a forbidden IRI character", () => {
+    expect(() => fragment.iri("http://example.com/a b")).toThrow(
+      UnrepresentableValueError,
+    );
+  });
+
+  it("should report a value containing an angle bracket", () => {
+    expect(() => fragment.iri("http://example.com/a>b")).toThrow(
+      UnrepresentableValueError,
     );
   });
 });
