@@ -2,6 +2,8 @@ import { uniq } from "lodash";
 
 import { query } from "@/utils";
 
+import { fragment } from "../fragments";
+
 /**
  * Given a set of edge types, it returns a Gremlin template that contains
  * one sample of each edge type.
@@ -15,15 +17,15 @@ import { query } from "@/utils";
  * // Returns:
  * // g.V().limit(1)
  * //   .project(
- * //     "route",
- * //     "contain"
+ * //     'route',
+ * //     'contain'
  * //   )
- * //   .by(V().bothE("route").limit(1))
- * //   .by(V().bothE("contain").limit(1))
+ * //   .by(V().bothE('route').limit(1))
+ * //   .by(V().bothE('contain').limit(1))
  */
 export default function edgesSchemaTemplate({ types }: { types: string[] }) {
-  const labels = uniq(types.flatMap(type => type.split("::"))).map(
-    label => `"${label}"`,
+  const labels = uniq(types.flatMap(type => type.split("::"))).map(type =>
+    fragment.identifier(type),
   );
 
   return query`

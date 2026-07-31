@@ -19,18 +19,18 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toEqual(
       normalize(`
-        g.V("124").as("start")
+        g.V('124').as('start')
           .both()
-          .hasLabel("airport").and(has("longest",gt(10000)), has("country",containing("ES")))
-          .filter(__.not(__.hasId("256")))
+          .hasLabel('airport').and(has('longest',gt(10000)), has('country',containing('ES')))
+          .filter(__.not(__.hasId('256')))
           .dedup()
           .range(0, 10)
-          .as("neighbor")
-          .project("vertex", "edges")
+          .as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -44,13 +44,13 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V("12").as("start")
-          .both().dedup().as("neighbor")
-          .project("vertex", "edges")
+        g.V('12').as('start')
+          .both().dedup().as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -65,15 +65,15 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V("12").as("start")
+        g.V('12').as('start')
           .both()
-          .filter(__.not(__.hasId("256", "512")))
-          .dedup().as("neighbor")
-          .project("vertex", "edges")
+          .filter(__.not(__.hasId('256', '512')))
+          .dedup().as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -87,13 +87,13 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V(12L).as("start")
-          .both().dedup().as("neighbor")
-          .project("vertex", "edges")
+        g.V(12L).as('start')
+          .both().dedup().as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -108,13 +108,13 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V("12").as("start")
-          .both().dedup().range(0, 5).as("neighbor")
-          .project("vertex", "edges")
+        g.V('12').as('start')
+          .both().dedup().range(0, 5).as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -130,13 +130,13 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V("12").as("start")
-          .both().hasLabel("country").dedup().range(0, 10).as("neighbor")
-          .project("vertex", "edges")
+        g.V('12').as('start')
+          .both().hasLabel('country').dedup().range(0, 10).as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -152,13 +152,13 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V("12").as("start")
-          .both().hasLabel("country", "airport", "continent").dedup().range(0, 10).as("neighbor")
-          .project("vertex", "edges")
+        g.V('12').as('start')
+          .both().hasLabel('country', 'airport', 'continent').dedup().range(0, 10).as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -178,15 +178,15 @@ describe("Gremlin > oneHopTemplate", () => {
 
     expect(normalize(template)).toBe(
       normalize(`
-        g.V("12").as("start")
-          .both().hasLabel("country")
-            .and(has("longest",gte(10000)),has("country",containing("ES")))
-            .dedup().range(0, 10).as("neighbor")
-          .project("vertex", "edges")
+        g.V('12').as('start')
+          .both().hasLabel('country')
+            .and(has('longest',gte(10000)),has('country',containing('ES')))
+            .dedup().range(0, 10).as('neighbor')
+          .project('vertex', 'edges')
             .by()
             .by(
-              __.select("start").bothE()
-                .where(otherV().where(eq("neighbor")))
+              __.select('start').bothE()
+                .where(otherV().where(eq('neighbor')))
                 .dedup().fold()
             )
       `),
@@ -200,7 +200,7 @@ describe("Gremlin > oneHopTemplate", () => {
     });
 
     expect(normalize(template)).toContain(
-      normalize('.both().hasLabel("country", "capital").dedup()'),
+      normalize(".both().hasLabel('country', 'capital').dedup()"),
     );
   });
 
@@ -221,13 +221,13 @@ describe("Gremlin > oneHopTemplate", () => {
     }
 
     it.each([
-      ["eq", 'has("longest",eq(10000))'],
-      ["==", 'has("longest",eq(10000))'],
-      ["gt", 'has("longest",gt(10000))'],
-      ["gte", 'has("longest",gte(10000))'],
-      ["lt", 'has("longest",lt(10000))'],
-      ["lte", 'has("longest",lte(10000))'],
-      ["neq", 'has("longest",neq(10000))'],
+      ["eq", "has('longest',eq(10000))"],
+      ["==", "has('longest',eq(10000))"],
+      ["gt", "has('longest',gt(10000))"],
+      ["gte", "has('longest',gte(10000))"],
+      ["lt", "has('longest',lt(10000))"],
+      ["lte", "has('longest',lte(10000))"],
+      ["neq", "has('longest',neq(10000))"],
     ])("renders a Number criterion with the %s operator", (operator, frag) => {
       expect(
         fragmentFor({
@@ -240,9 +240,9 @@ describe("Gremlin > oneHopTemplate", () => {
     });
 
     it.each([
-      ["eq", 'has("country","ES")'],
-      ["neq", 'has("country",neq("ES"))'],
-      ["like", 'has("country",containing("ES"))'],
+      ["eq", "has('country','ES')"],
+      ["neq", "has('country',neq('ES'))"],
+      ["like", "has('country',containing('ES'))"],
     ])("renders a String criterion with the %s operator", (operator, frag) => {
       expect(
         fragmentFor({
@@ -257,16 +257,16 @@ describe("Gremlin > oneHopTemplate", () => {
     it("treats a criterion without a dataType as a String", () => {
       expect(
         fragmentFor({ name: "country", value: "ES", operator: "eq" }),
-      ).toContain(normalize('and(has("country","ES"))'));
+      ).toContain(normalize("and(has('country','ES'))"));
     });
 
     it.each([
-      ["eq", 'has("created",eq(datetime(2020)))'],
-      ["gt", 'has("created",gt(datetime(2020)))'],
-      ["gte", 'has("created",gte(datetime(2020)))'],
-      ["lt", 'has("created",lt(datetime(2020)))'],
-      ["lte", 'has("created",lte(datetime(2020)))'],
-      ["neq", 'has("created",neq(datetime(2020)))'],
+      ["eq", "has('created',eq(datetime(2020)))"],
+      ["gt", "has('created',gt(datetime(2020)))"],
+      ["gte", "has('created',gte(datetime(2020)))"],
+      ["lt", "has('created',lt(datetime(2020)))"],
+      ["lte", "has('created',lte(datetime(2020)))"],
+      ["neq", "has('created',neq(datetime(2020)))"],
     ])("renders a Date criterion with the %s operator", (operator, frag) => {
       expect(
         fragmentFor({
@@ -277,5 +277,49 @@ describe("Gremlin > oneHopTemplate", () => {
         }),
       ).toContain(normalize(`and(${frag})`));
     });
+
+    it("escapes a double quote in the criterion name", () => {
+      expect(
+        fragmentFor({
+          name: 'lo"ngest',
+          value: 10000,
+          operator: "gt",
+          dataType: "Number",
+        }),
+      ).toContain(normalize("and(has('lo\"ngest',gt(10000)))"));
+    });
+
+    it("escapes a double quote in a String criterion value", () => {
+      expect(
+        fragmentFor({
+          name: "country",
+          value: 'E"S',
+          operator: "eq",
+          dataType: "String",
+        }),
+      ).toContain(normalize("and(has('country','E\"S'))"));
+    });
+
+    it("coerces a non-string String criterion value to text", () => {
+      expect(
+        fragmentFor({
+          name: "longest",
+          value: 10000,
+          operator: "eq",
+          dataType: "String",
+        }),
+      ).toContain(normalize("and(has('longest','10000'))"));
+    });
+  });
+
+  it("escapes a double quote in a vertex type", () => {
+    const template = oneHopTemplate({
+      vertexId: createVertexId("12"),
+      filterByVertexTypes: ['air"port'],
+    });
+
+    expect(normalize(template)).toContain(
+      normalize(".both().hasLabel('air\"port').dedup()"),
+    );
   });
 });

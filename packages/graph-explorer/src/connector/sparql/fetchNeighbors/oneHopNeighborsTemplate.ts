@@ -67,8 +67,8 @@ import {
  *       ?neighbor ?pValue ?object .
  *       FILTER(
  *         isLiteral(?object) && (
- *           (?pValue=<http://www.example.com/soccer/ontology/teamName> && regex(str(?object), "Arsenal", "i")) ||
- *           (?pValue=<http://www.example.com/soccer/ontology/nickname> && regex(str(?object), "Gunners", "i"))
+ *           (?pValue=<http://www.example.com/soccer/ontology/teamName> && CONTAINS(LCASE(str(?object)), LCASE("Arsenal"))) ||
+ *           (?pValue=<http://www.example.com/soccer/ontology/nickname> && CONTAINS(LCASE(str(?object)), LCASE("Gunners")))
  *         )
  *       )
  *     }
@@ -213,7 +213,7 @@ function getFilterTemplate(filterCriteria: SPARQLCriterion[]) {
   const hasFilters = filterCriteria.length > 0;
 
   const createFilterTemplate = (c: SPARQLCriterion) =>
-    `(?pValue=${fragment.iri(c.predicate)} && regex(str(?object), "${c.object}", "i"))`;
+    `(?pValue=${fragment.iri(c.predicate)} && CONTAINS(LCASE(str(?object)), LCASE(${fragment.string(c.object)})))`;
 
   return hasFilters
     ? query`

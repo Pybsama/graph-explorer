@@ -67,7 +67,7 @@ describe("OpenCypher > oneHopTemplate", () => {
 
     expect(template).toBe(
       query`
-        MATCH (v)-[e]-(tgt:country) 
+        MATCH (v)-[e]-(tgt:\`country\`) 
         WHERE ID(v) = "12" 
         WITH DISTINCT v, tgt 
         ORDER BY toInteger(ID(tgt)) 
@@ -89,7 +89,7 @@ describe("OpenCypher > oneHopTemplate", () => {
     expect(template).toBe(
       query`
         MATCH (v)-[e]-(tgt)
-        WHERE ID(v) = "12" AND (v:country OR v:continent OR v:airport OR v:person)
+        WHERE ID(v) = "12" AND (v:\`country\` OR v:\`continent\` OR v:\`airport\` OR v:\`person\`)
         RETURN
           collect(DISTINCT tgt) AS vObjects,
           collect(e) AS eObjects
@@ -110,8 +110,8 @@ describe("OpenCypher > oneHopTemplate", () => {
 
     expect(template).toBe(
       query`
-        MATCH (v)-[e]-(tgt:country) 
-        WHERE ID(v) = "12" AND tgt.longest >= 10000 AND tgt.country CONTAINS "ES" 
+        MATCH (v)-[e]-(tgt:\`country\`) 
+        WHERE ID(v) = "12" AND tgt.\`longest\` >= 10000 AND tgt.\`country\` CONTAINS "ES"
         WITH DISTINCT v, tgt 
         ORDER BY toInteger(ID(tgt)) 
         LIMIT 10
@@ -132,7 +132,7 @@ describe("OpenCypher > oneHopTemplate", () => {
 
     expect(template).toBe(
       query`
-        MATCH (v)-[e]-(tgt:airport)
+        MATCH (v)-[e]-(tgt:\`airport\`)
         WHERE ID(v) = "124"
         WITH DISTINCT v, tgt
         ORDER BY toInteger(ID(tgt))
@@ -151,7 +151,9 @@ describe("OpenCypher > oneHopTemplate", () => {
       filterByVertexTypes: ["country::capital", "city::town"],
     });
 
-    expect(template).toContain("(v:country OR v:capital OR v:city OR v:town)");
+    expect(template).toContain(
+      "(v:`country` OR v:`capital` OR v:`city` OR v:`town`)",
+    );
   });
 
   // Each criterion dataType and operator produces a distinct WHERE fragment.
@@ -169,13 +171,13 @@ describe("OpenCypher > oneHopTemplate", () => {
     }
 
     it.each([
-      ["eq", "tgt.longest = 10000"],
-      ["==", "tgt.longest = 10000"],
-      ["gt", "tgt.longest > 10000"],
-      ["gte", "tgt.longest >= 10000"],
-      ["lt", "tgt.longest < 10000"],
-      ["lte", "tgt.longest <= 10000"],
-      ["neq", "tgt.longest <> 10000"],
+      ["eq", "tgt.`longest` = 10000"],
+      ["==", "tgt.`longest` = 10000"],
+      ["gt", "tgt.`longest` > 10000"],
+      ["gte", "tgt.`longest` >= 10000"],
+      ["lt", "tgt.`longest` < 10000"],
+      ["lte", "tgt.`longest` <= 10000"],
+      ["neq", "tgt.`longest` <> 10000"],
     ])("renders a Number criterion with the %s operator", (operator, frag) => {
       expect(
         templateFor({
@@ -188,9 +190,9 @@ describe("OpenCypher > oneHopTemplate", () => {
     });
 
     it.each([
-      ["eq", 'tgt.country = "ES"'],
-      ["neq", 'tgt.country <> "ES"'],
-      ["like", 'tgt.country CONTAINS "ES"'],
+      ["eq", 'tgt.`country` = "ES"'],
+      ["neq", 'tgt.`country` <> "ES"'],
+      ["like", 'tgt.`country` CONTAINS "ES"'],
     ])("renders a String criterion with the %s operator", (operator, frag) => {
       expect(
         templateFor({
@@ -205,16 +207,16 @@ describe("OpenCypher > oneHopTemplate", () => {
     it("treats a criterion without a dataType as a String", () => {
       expect(
         templateFor({ name: "country", value: "ES", operator: "eq" }),
-      ).toContain('tgt.country = "ES"');
+      ).toContain('tgt.`country` = "ES"');
     });
 
     it.each([
-      ["eq", 'tgt.created = DateTime("2020")'],
-      ["gt", 'tgt.created > DateTime("2020")'],
-      ["gte", 'tgt.created >= DateTime("2020")'],
-      ["lt", 'tgt.created < DateTime("2020")'],
-      ["lte", 'tgt.created <= DateTime("2020")'],
-      ["neq", 'tgt.created <> DateTime("2020")'],
+      ["eq", 'tgt.`created` = DateTime("2020")'],
+      ["gt", 'tgt.`created` > DateTime("2020")'],
+      ["gte", 'tgt.`created` >= DateTime("2020")'],
+      ["lt", 'tgt.`created` < DateTime("2020")'],
+      ["lte", 'tgt.`created` <= DateTime("2020")'],
+      ["neq", 'tgt.`created` <> DateTime("2020")'],
     ])("renders a Date criterion with the %s operator", (operator, frag) => {
       expect(
         templateFor({
@@ -226,6 +228,28 @@ describe("OpenCypher > oneHopTemplate", () => {
       ).toContain(frag);
     });
 
+    it("escapes a double quote in a String criterion value", () => {
+      expect(
+        templateFor({
+          name: "country",
+          value: 'E"S',
+          operator: "eq",
+          dataType: "String",
+        }),
+      ).toContain('tgt.`country` = "E\\"S"');
+    });
+
+    it("escapes a double quote in a Date criterion value", () => {
+      expect(
+        templateFor({
+          name: "created",
+          value: '20"20',
+          operator: "eq",
+          dataType: "Date",
+        }),
+      ).toContain('tgt.`created` = DateTime("20\\"20")');
+    });
+
     it("coerces a non-string String criterion value to text", () => {
       expect(
         templateFor({
@@ -234,7 +258,7 @@ describe("OpenCypher > oneHopTemplate", () => {
           operator: "eq",
           dataType: "String",
         }),
-      ).toContain('tgt.longest = "10000"');
+      ).toContain('tgt.`longest` = "10000"');
     });
   });
 });

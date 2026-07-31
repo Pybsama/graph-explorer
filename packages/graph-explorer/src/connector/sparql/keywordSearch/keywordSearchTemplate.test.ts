@@ -217,7 +217,7 @@ describe("SPARQL > keywordSearchTemplate", () => {
               OPTIONAL { ?subject a ?class } .
               FILTER (?pValue IN (<air:city>, <air:code>))
               FILTER (?class IN (<air:airport>))
-              FILTER (regex(str(?value), "JFK", "i"))
+              FILTER (CONTAINS(LCASE(str(?value)), LCASE("JFK")))
             }
           }
           {
@@ -349,7 +349,7 @@ describe("SPARQL > keywordSearchTemplate", () => {
               OPTIONAL { ?subject a ?class } .
               FILTER (?pValue IN (<rdfs:label>))
               FILTER (?class IN (<air:airport>))
-              FILTER (regex(str(?value), "JFK", "i"))
+              FILTER (CONTAINS(LCASE(str(?value)), LCASE("JFK")))
             }
           }
           {

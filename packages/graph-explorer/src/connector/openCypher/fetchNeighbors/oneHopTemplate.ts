@@ -9,26 +9,27 @@ const criterionNumberTemplate = ({
   operator,
   value,
 }: Omit<Criterion, "dataType">): string => {
+  const key = `tgt.${fragment.identifier(name)}`;
   switch (operator.toLowerCase()) {
     case "eq":
     case "==":
     default:
-      return `tgt.${name} = ${value}`;
+      return `${key} = ${value}`;
     case "gt":
     case ">":
-      return `tgt.${name} > ${value}`;
+      return `${key} > ${value}`;
     case "gte":
     case ">=":
-      return `tgt.${name} >= ${value}`;
+      return `${key} >= ${value}`;
     case "lt":
     case "<":
-      return `tgt.${name} < ${value}`;
+      return `${key} < ${value}`;
     case "lte":
     case "<=":
-      return `tgt.${name} <= ${value}`;
+      return `${key} <= ${value}`;
     case "neq":
     case "!=":
-      return `tgt.${name} <> ${value}`;
+      return `${key} <> ${value}`;
   }
 };
 
@@ -37,16 +38,18 @@ const criterionStringTemplate = ({
   operator,
   value,
 }: Omit<Criterion, "dataType">): string => {
+  const key = `tgt.${fragment.identifier(name)}`;
+  const literal = fragment.string(String(value));
   switch (operator.toLowerCase()) {
     case "eq":
     case "==":
     default:
-      return `tgt.${name} = "${value}"`;
+      return `${key} = ${literal}`;
     case "neq":
     case "!=":
-      return `tgt.${name} <> "${value}"`;
+      return `${key} <> ${literal}`;
     case "like":
-      return `tgt.${name} CONTAINS "${value}"`;
+      return `${key} CONTAINS ${literal}`;
   }
 };
 
@@ -55,26 +58,28 @@ const criterionDateTemplate = ({
   operator,
   value,
 }: Omit<Criterion, "dataType">): string => {
+  const key = `tgt.${fragment.identifier(name)}`;
+  const literal = fragment.string(String(value));
   switch (operator.toLowerCase()) {
     case "eq":
     case "==":
     default:
-      return `tgt.${name} = DateTime("${value}")`;
+      return `${key} = DateTime(${literal})`;
     case "gt":
     case ">":
-      return `tgt.${name} > DateTime("${value}")`;
+      return `${key} > DateTime(${literal})`;
     case "gte":
     case ">=":
-      return `tgt.${name} >= DateTime("${value}")`;
+      return `${key} >= DateTime(${literal})`;
     case "lt":
     case "<":
-      return `tgt.${name} < DateTime("${value}")`;
+      return `${key} < DateTime(${literal})`;
     case "lte":
     case "<=":
-      return `tgt.${name} <= DateTime("${value}")`;
+      return `${key} <= DateTime(${literal})`;
     case "neq":
     case "!=":
-      return `tgt.${name} <> DateTime("${value}")`;
+      return `${key} <> DateTime(${literal})`;
   }
 };
 
@@ -124,13 +129,15 @@ const oneHopTemplate = ({
     filterByVertexTypes.length > 1
       ? `(${filterByVertexTypes
           .flatMap((type: string) => type.split("::"))
-          .map((type: string) => `v:${type}`)
+          .map((type: string) => `v:${fragment.identifier(type)}`)
           .join(" OR ")})`
       : "";
 
   // Specify node type for target if provided and only one
   const targetMatch =
-    filterByVertexTypes.length == 1 ? `tgt:${filterByVertexTypes[0]}` : `tgt`;
+    filterByVertexTypes.length == 1
+      ? `tgt:${fragment.identifier(filterByVertexTypes[0])}`
+      : `tgt`;
 
   // Combine all the WHERE conditions
   const whereConditions = [
