@@ -13,6 +13,14 @@ This sample uses Gremlin Server 3.8 as the database pre-loaded with the [air rou
 > [!NOTE]
 > The data is not persisted between restarts of the Docker container.
 
+> [!WARNING]
+> This sample's Gremlin Server configuration is intended for local development
+> only. It enables the Groovy script engine, so the server will evaluate any
+> script submitted to it — anyone who can reach the database port can run
+> arbitrary code on that container. Run it only on your own machine, do not
+> expose it to an untrusted network, and do not use this configuration as the
+> basis for a production deployment.
+
 ## Prerequisites
 
 - [Docker](https://docs.docker.com/get-docker/) installed on your machine
